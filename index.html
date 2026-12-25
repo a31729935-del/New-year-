@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>নতুন বছরের কার্ড ২০২৭</title>
+<meta name="description" content="নিজের নাম দিয়ে নতুন বছরের কার্ড বানাও আর বন্ধুদের পাঠাও।">
+<meta property="og:title" content="তোমার জন্য একটা নতুন বছরের কার্ড">
+<meta property="og:description" content="খুলে দেখো কে পাঠিয়েছে।">
+<style>
+body{margin:0;background:#0d1030;color:#fff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:14px}h1{font-size:22px;text-align:center;margin:6px 0}
+#count{text-align:center;color:#ffd166}
+input,button,select,textarea,a.btn{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #444b85;background:#1b1f4a;color:#fff}
+button,a.btn{cursor:pointer;font-weight:600;text-align:center;text-decoration:none;display:block}
+.row{display:flex;gap:6px}canvas{width:100%;border-radius:14px;display:block;margin:8px 0}
+.big{background:#ffd166;color:#1a1300;border:0}
+#gift{position:fixed;inset:0;background:#0d1030;display:flex;align-items:center;justify-content:center;padding:24px;z-index:2}
+#gift[hidden],[hidden]{display:none!important}
+.conf{position:fixed;top:-12px;width:9px;height:14px;z-index:3;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style></head><body>
+<div id="gift" hidden><button class="big" id="open">🎁 তোমার জন্য একটা কার্ড এসেছে<br>খুলে দেখো</button></div>
+<main>
+<h1>নতুন বছরের কার্ড ২০২৭</h1><div id="count"></div>
+<canvas id="c" width="1080" height="1350" aria-label="কার্ড"></canvas>
+<button class="big" id="mine" hidden>আমিও আমার নামে কার্ড বানাব</button>
+<div id="form">
+<input id="from" maxlength="28" placeholder="তোমার নাম">
+<input id="to" maxlength="28" placeholder="কাকে পাঠাবে">
+<select id="rel" aria-label="কার জন্য"></select>
+<textarea id="own" maxlength="110" rows="3" placeholder="নিজের কথা লিখতে চাইলে এখানে লেখো"></textarea>
+<select id="st" aria-label="ডিজাইন"><option value="0">ডিজাইন: আতশবাজি</option><option value="1">ডিজাইন: ফুল</option><option value="2">ডিজাইন: বেলুন</option></select>
+<div class="row"><button data-t="0">নীল</button><button data-t="1">লাল</button><button data-t="2">সবুজ</button><button data-t="3">বেগুনি</button><button data-t="4">কালো</button></div>
+<label>নিজের ছবি (শুধু ছবি পাঠালে দেখা যাবে, লিংকে যাবে না)<input type="file" id="ph" accept="image/*"></label>
+<h3>পাঠাও</h3>
+<button class="big" id="img">📤 ছবি পাঠাও (Instagram সহ যে কোনো অ্যাপে)</button>
+<a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp-এ লিংক পাঠাও</a>
+<a class="btn" id="tg" target="_blank" rel="noopener">Telegram-এ লিংক পাঠাও</a>
+<a class="btn" id="fb" target="_blank" rel="noopener">Facebook-এ শেয়ার করো</a>
+<button id="ig">Instagram-এর জন্য ছবি ডাউনলোড</button>
+<button id="copy">🔗 লিংক কপি করো</button>
+<a class="btn" id="fbk" target="_blank" rel="noopener" hidden>⭐ কেমন লাগল জানাও</a>
+</div>
+<div id="msg" role="status"></div>
+</main>
+<script>
+// Google Form-এর লিংক নিচের '' এর ভেতরে বসালে "কেমন লাগল জানাও" বোতাম দেখা যাবে
+const FEEDBACK_URL='';
+const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
+const R=[
+['বন্ধু','প্রিয়','তোর সাথে কাটানো হাসি আর আড্ডাই আমার বছরের সেরা স্মৃতি। নতুন বছরেও পাশে থাকিস।'],
+['মা / বাবা','শ্রদ্ধেয়','তোমার ভালোবাসাই আমার সবচেয়ে বড় সাহস। নতুন বছরে সুস্থ থেকো, হাসিমুখে থেকো।'],
+['ভাই / বোন','আদরের','ঝগড়া যতই হোক, তুই ছাড়া বাড়িটা ফাঁকা লাগে। নতুন বছরে তোর সব স্বপ্ন পূরণ হোক।'],
+['কাকা / কাকিমা / আত্মীয়','শ্রদ্ধেয়','আপনার স্নেহ আর আশীর্বাদ সবসময় মনে থাকে। নতুন বছর আপনার সুখে ও শান্তিতে কাটুক।'],
+['শিক্ষক','শ্রদ্ধেয়','আপনার শেখানো কথা আমাকে রোজ পথ দেখায়। নতুন বছরে আপনার সুস্থতা কামনা করি।'],
+['বিশেষ মানুষ','প্রিয়','তোমার একটা হাসিতেই আমার দিনটা ভালো হয়ে যায়। নতুন বছরেও এই হাসিটা অটুট থাকুক।']];
+R.forEach((r,i)=>$('rel').add(new Option('কার জন্য: '+r[0],i)));
+function wrap(s,y,size){g.font='bold '+size+'px system-ui,sans-serif';g.fillStyle='#fff';let line='';for(const w of s.split(' ')){if(line&&g.measureText(line+' '+w).width>880){g.fillText(line,540,y);y+=size*1.45;line=w}else line+=(line?' ':'')+w}g.fillText(line,540,y)}
+const themes=[['#0b1440','#27308a'],['#4a0712','#a3152c'],['#04301f','#0e6b45'],['#220a42','#64229a'],['#050505','#2b2418']];let t=0,dl=null;
+function text(s,y,size,col){g.fillStyle=col;do{g.font='bold '+size+'px system-ui,sans-serif';size-=3}while(g.measureText(s).width>960&&size>20);g.fillText(s,540,y)}
+function firework(x,y,r,col){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=5;g.lineCap='round';for(let i=0;i<18;i++){const a=i*Math.PI/9;g.beginPath();g.moveTo(x+Math.cos(a)*r*.4,y+Math.sin(a)*r*.4);g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.stroke();g.beginPath();g.arc(x+Math.cos(a)*r*1.2,y+Math.sin(a)*r*1.2,6,0,7);g.fill()}}
+let photo=null;
+function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function flower(x,y,r,col){for(let i=0;i<8;i++){g.save();g.translate(x,y);g.rotate(i*Math.PI/4);g.fillStyle=col;g.beginPath();g.ellipse(r*.6,0,r*.55,r*.27,0,0,7);g.fill();g.restore()}dot(x,y,r*.28,'#ffd166')}
+function leaf(x,y,a){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#57b978';g.beginPath();g.ellipse(0,0,60,22,0,0,7);g.fill();g.restore()}
+function balloon(x,y,col){g.strokeStyle='#ddd';g.lineWidth=3;g.beginPath();g.moveTo(x,y+90);g.bezierCurveTo(x-30,y+140,x+30,y+180,x,y+230);g.stroke();g.fillStyle=col;g.beginPath();g.ellipse(x,y,68,88,0,0,7);g.fill();g.beginPath();g.moveTo(x,y+82);g.lineTo(x-14,y+104);g.lineTo(x+14,y+104);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x-24,y-30,14,28,.5,0,7);g.fill()}
+function decorate(){
+ let n=7;const rnd=()=>(n=(n*9301+49297)%233280)/233280;
+ for(let i=0;i<110;i++)dot(60+rnd()*960,60+rnd()*1230,1+rnd()*2.5,'rgba(255,255,255,.45)');
+ const s=+$('st').value;
+ if(s===0){firework(190,210,100,'#ffd166');firework(890,200,85,'#ff7aa2');firework(890,1150,80,'#7ee0ff');firework(190,1170,70,'#ffd166')}
+ if(s===1)for(const [x,y,sx,sy] of [[36,36,1,1],[1044,36,-1,1],[36,1314,1,-1],[1044,1314,-1,-1]]){leaf(x+sx*190,y+sy*45,sx*sy*.25);leaf(x+sx*45,y+sy*190,sx*sy*1.3);flower(x+sx*70,y+sy*70,105,'#ff7aa2');flower(x+sx*190,y+sy*90,60,'#fff');flower(x+sx*80,y+sy*195,50,'#ffb457')}
+ if(s===2){balloon(140,170,'#ff5d73');balloon(230,300,'#ffd166');balloon(935,170,'#4cc9f0');balloon(850,300,'#b185ff');balloon(130,1070,'#4cc9f0');balloon(945,1070,'#ff5d73');
+  const col=['#ffd166','#ff7aa2','#7ee0ff','#8ee59b'];for(let i=0;i<70;i++){g.save();g.translate(60+rnd()*960,rnd()<.5?55+rnd()*90:1220+rnd()*75);g.rotate(rnd()*3);g.fillStyle=col[i%4];g.fillRect(-10,-4,20,9);g.restore()}}
+ if(photo){const d=Math.min(photo.width,photo.height);g.save();g.beginPath();g.arc(540,210,135,0,7);g.clip();g.drawImage(photo,(photo.width-d)/2,(photo.height-d)/2,d,d,405,75,270,270);g.restore();g.strokeStyle='#ffd166';g.lineWidth=10;g.beginPath();g.arc(540,210,140,0,7);g.stroke()}
+}
+function draw(){
+ const gr=g.createLinearGradient(0,0,0,1350);gr.addColorStop(0,themes[t][0]);gr.addColorStop(1,themes[t][1]);g.fillStyle=gr;g.fillRect(0,0,1080,1350);
+ decorate();
+ g.strokeStyle='#ffd166';g.lineWidth=6;g.strokeRect(36,36,1008,1278);g.lineWidth=2;g.strokeRect(54,54,972,1242);g.textAlign='center';
+ const to=$('to').value.trim(),from=$('from').value.trim()||'তোমার নাম';
+ const r=R[$('rel').value||0];if(to)text(r[1]+' '+to+',',400,60,'#fff');
+ text('শুভ নববর্ষ',530,120,'#ffd166');text('২০২৭',690,160,'#fff');
+ wrap($('own').value.trim()||r[2],790,44);
+ text('১ জানুয়ারি',1010,36,'#cfd6ff');
+ text('শুভেচ্ছা জানাল',1075,36,'#cfd6ff');text(from,1140,72,'#ffd166');
+}
+
+const q=new URLSearchParams(location.search);
+const link=()=>{const p=new URLSearchParams({f:$('from').value.trim(),t:$('to').value.trim(),r:$('rel').value,s:$('st').value,c:t,m:$('own').value.trim()});return location.href.split(/[?#]/)[0]+'?'+p};
+function update(){draw();const u=encodeURIComponent(link()),x=encodeURIComponent('তোমার জন্য একটা নতুন বছরের কার্ড 🎉');
+ $('wa').href='https://wa.me/?text='+x+'%20'+u;$('tg').href='https://t.me/share/url?url='+u+'&text='+x;$('fb').href='https://www.facebook.com/sharer/sharer.php?u='+u}
+function confetti(){const col=['#ffd166','#ff7aa2','#7ee0ff','#8ee59b'];for(let i=0;i<60;i++){const d=document.createElement('i');d.className='conf';d.style.cssText='left:'+Math.random()*100+'%;background:'+col[i%4]+';animation-delay:'+Math.random()+'s';document.body.append(d);setTimeout(()=>d.remove(),4500)}}
+['from','to','own','rel','st'].forEach(i=>$(i).addEventListener('input',update));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{t=+b.dataset.t;update()});
+$('ph').onchange=()=>{const f=$('ph').files[0];if(!f)return;const im=new Image();im.onload=()=>{photo=im;URL.revokeObjectURL(im.src);update()};im.onerror=()=>{$('msg').textContent='ছবিটা খোলা গেল না।'};im.src=URL.createObjectURL(f)};
+const blob=()=>new Promise(r=>c.toBlob(r,'image/png'));
+async function download(){const a=document.createElement('a');a.href=URL.createObjectURL(await blob());a.download='new-year-2027.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('img').onclick=async()=>{const f=new File([await blob()],'new-year-2027.png',{type:'image/png'});
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});confetti()}catch(e){}}else{await download();$('msg').textContent='ছবি ডাউনলোড হয়েছে, এবার অ্যাপে গিয়ে পাঠাও।'}};
+$('ig').onclick=async()=>{await download();$('msg').textContent='ডাউনলোড হয়েছে। Instagram খুলে Story বা Message-এ ছবিটা দাও।'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('msg').textContent='লিংক কপি হয়েছে।'}catch(e){$('msg').textContent=link()}};
+if(FEEDBACK_URL){$('fbk').href=FEEDBACK_URL;$('fbk').hidden=false}
+const days=Math.ceil((new Date(2027,0,1)-new Date())/864e5);$('count').textContent=days>0?'নতুন বছর আসতে আর '+days+' দিন':'শুভ নববর্ষ!';
+if(q.get('f')){$('from').value=q.get('f').slice(0,28);$('to').value=(q.get('t')||'').slice(0,28);$('own').value=(q.get('m')||'').slice(0,110);
+ $('rel').value=R[+q.get('r')]?+q.get('r'):0;$('st').value=[0,1,2].includes(+q.get('s'))?+q.get('s'):0;t=themes[+q.get('c')]?+q.get('c'):0;
+ $('form').hidden=true;$('mine').hidden=false;$('gift').hidden=false}
+$('open').onclick=()=>{$('gift').hidden=true;confetti()};
+$('mine').onclick=()=>{$('from').value=$('to').value=$('own').value='';$('form').hidden=false;$('mine').hidden=true;history.replaceState(null,'',location.pathname);update()};
+update();
+</script></body></html>
